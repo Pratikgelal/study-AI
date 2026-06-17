@@ -1,0 +1,72 @@
+{% extends 'base.html' %}
+{% block title %}Upload Notes – StudyAI{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Upload Notes</h1>
+    <p class="page-sub">PDF or TXT files up to 16 MB</p>
+  </div>
+</div>
+
+<div class="upload-container">
+  <form method="POST" enctype="multipart/form-data" id="uploadForm">
+    <div class="form-group">
+      <label for="title">Note title</label>
+      <input type="text" id="title" name="title" placeholder="e.g. Chapter 5 – Organic Chemistry" />
+      <span class="form-hint">Leave blank to use the filename</span>
+    </div>
+
+    <div class="drop-zone" id="dropZone">
+      <input type="file" id="file" name="file" accept=".pdf,.txt" required class="drop-input" />
+      <div class="drop-content">
+        <div class="drop-icon">↑</div>
+        <p class="drop-title">Drag & drop your file here</p>
+        <p class="drop-sub">or <span class="drop-link">browse to upload</span></p>
+        <p class="drop-types">PDF · TXT</p>
+      </div>
+      <div class="drop-selected" id="dropSelected" style="display:none"></div>
+    </div>
+
+    <div class="upload-actions">
+      <button type="submit" class="btn btn-primary btn-lg" id="submitBtn">
+        <span class="btn-text">Upload & Process</span>
+        <span class="btn-loading" style="display:none">Processing…</span>
+      </button>
+      <a href="{{ url_for('main.notes') }}" class="btn btn-ghost btn-lg">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+const zone = document.getElementById('dropZone');
+const input = document.getElementById('file');
+const selected = document.getElementById('dropSelected');
+const form = document.getElementById('uploadForm');
+const btn = document.getElementById('submitBtn');
+
+zone.addEventListener('click', () => input.click());
+zone.addEventListener('dragover', e => { e.preventDefault(); zone.classList.add('drag-over'); });
+zone.addEventListener('dragleave', () => zone.classList.remove('drag-over'));
+zone.addEventListener('drop', e => {
+  e.preventDefault();
+  zone.classList.remove('drag-over');
+  if (e.dataTransfer.files.length) {
+    input.files = e.dataTransfer.files;
+    showFile(e.dataTransfer.files[0]);
+  }
+});
+input.addEventListener('change', () => { if (input.files[0]) showFile(input.files[0]); });
+
+function showFile(f) {
+  selected.textContent = `${f.name} (${(f.size / 1024).toFixed(1)} KB)`;
+  selected.style.display = 'block';
+}
+
+form.addEventListener('submit', () => {
+  btn.querySelector('.btn-text').style.display = 'none';
+  btn.querySelector('.btn-loading').style.display = 'inline';
+  btn.disabled = true;
+});
+</script>
+{% endblock %}

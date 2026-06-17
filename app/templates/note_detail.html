@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+{% block title %}{{ note.title }} – StudyAI{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <a href="{{ url_for('main.notes') }}" class="back-link">← Notes</a>
+    <h1 class="page-title">{{ note.title }}</h1>
+    <p class="page-sub">Uploaded {{ note.uploaded_at.strftime('%B %d, %Y') }} · {{ note.word_count() }} words</p>
+  </div>
+  <div class="header-actions">
+    <a href="{{ url_for('ai.summarize', note_id=note.id) }}" class="btn btn-secondary">Summarize</a>
+    <a href="{{ url_for('ai.quiz_generate', note_id=note.id) }}" class="btn btn-secondary">Generate Quiz</a>
+    <a href="{{ url_for('ai.chat') }}?note={{ note.id }}" class="btn btn-primary">Chat with Notes</a>
+  </div>
+</div>
+
+<div class="note-content-box">
+  <div class="note-content-header">
+    <span>Extracted Text</span>
+    <button class="btn btn-sm btn-ghost" id="copyBtn" onclick="copyText()">Copy</button>
+  </div>
+  <div class="note-content-body" id="noteText">{{ note.extracted_text or 'No text could be extracted from this file.' }}</div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+function copyText() {
+  const text = document.getElementById('noteText').innerText;
+  navigator.clipboard.writeText(text).then(() => {
+    document.getElementById('copyBtn').textContent = 'Copied!';
+    setTimeout(() => document.getElementById('copyBtn').textContent = 'Copy', 2000);
+  });
+}
+</script>
+{% endblock %}

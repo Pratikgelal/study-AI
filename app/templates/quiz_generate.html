@@ -1,0 +1,51 @@
+{% extends 'base.html' %}
+{% block title %}Generate Quiz – {{ note.title }}{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <a href="{{ url_for('main.note_detail', note_id=note.id) }}" class="back-link">← {{ note.title }}</a>
+    <h1 class="page-title">Generate Quiz</h1>
+  </div>
+</div>
+
+<div class="quiz-setup">
+  {% if error %}
+    <div class="flash flash-danger">{{ error }}</div>
+  {% endif %}
+  <form method="POST" id="quizForm">
+    <div class="form-row">
+      <div class="form-group">
+        <label for="count">Number of questions</label>
+        <select id="count" name="count">
+          <option value="3">3 questions</option>
+          <option value="5" selected>5 questions</option>
+          <option value="10">10 questions</option>
+          <option value="15">15 questions</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="quiz_type">Question type</label>
+        <select id="quiz_type" name="quiz_type">
+          <option value="mcq">Multiple Choice</option>
+          <option value="short">Short Answer</option>
+          <option value="mixed">Mixed</option>
+        </select>
+      </div>
+    </div>
+    <button type="submit" class="btn btn-primary btn-lg" id="genBtn">
+      <span class="btn-text">Generate Quiz</span>
+      <span class="btn-loading" style="display:none">Generating…</span>
+    </button>
+  </form>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+document.getElementById('quizForm').addEventListener('submit', function() {
+  const btn = document.getElementById('genBtn');
+  btn.querySelector('.btn-text').style.display = 'none';
+  btn.querySelector('.btn-loading').style.display = 'inline';
+  btn.disabled = true;
+});
+</script>
+{% endblock %}

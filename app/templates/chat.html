@@ -1,0 +1,94 @@
+{% extends 'base.html' %}
+{% block title %}AI Chat – StudyAI{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">AI Study Chat</h1>
+    <p class="page-sub">Ask questions about your uploaded notes</p>
+  </div>
+</div>
+
+<div class="chat-layout">
+  <div class="chat-window">
+    <div class="chat-messages" id="chatMessages">
+      <div class="chat-welcome">
+        <div class="chat-welcome-icon">◉</div>
+        <p>Select a note below and ask me anything about it.</p>
+      </div>
+      {% for item in history %}
+      <div class="msg msg-user">{{ item.question }}</div>
+      <div class="msg msg-ai">{{ item.answer }}</div>
+      {% endfor %}
+    </div>
+
+    <div class="chat-input-bar">
+      <div class="chat-controls">
+        <select id="noteSelect" class="note-select">
+          <option value="">— Select a note —</option>
+          {% for note in notes %}
+          <option value="{{ note.id }}" {% if request.args.get('note') == note.id|string %}selected{% endif %}>
+            {{ note.title }}
+          </option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="chat-input-row">
+        <textarea id="chatInput" class="chat-textarea" rows="1"
+          placeholder="Ask a question about the selected note…"></textarea>
+        <button class="chat-send-btn" id="sendBtn" onclick="sendMessage()">→</button>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+const msgBox = document.getElementById('chatMessages');
+const input = document.getElementById('chatInput');
+const noteSelect = document.getElementById('noteSelect');
+const sendBtn = document.getElementById('sendBtn');
+
+input.addEventListener('keydown', e => {
+  if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(); }
+});
+
+function appendMsg(text, role) {
+  const div = document.createElement('div');
+  div.className = `msg msg-${role}`;
+  div.textContent = text;
+  msgBox.appendChild(div);
+  msgBox.scrollTop = msgBox.scrollHeight;
+  return div;
+}
+
+async function sendMessage() {
+  const q = input.value.trim();
+  const noteId = noteSelect.value;
+  if (!q) return;
+  if (!noteId) { alert('Please select a note first.'); return; }
+
+  input.value = '';
+  sendBtn.disabled = true;
+  appendMsg(q, 'user');
+  const thinking = appendMsg('Thinking…', 'ai thinking');
+
+  try {
+    const res = await fetch('/ai/chat/ask', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ question: q, note_id: noteId })
+    });
+    const data = await res.json();
+    thinking.remove();
+    if (data.error) appendMsg('Error: ' + data.error, 'ai error');
+    else appendMsg(data.answer, 'ai');
+  } catch (err) {
+    thinking.remove();
+    appendMsg('Something went wrong. Please try again.', 'ai error');
+  } finally {
+    sendBtn.disabled = false;
+    input.focus();
+  }
+}
+</script>
+{% endblock %}

@@ -1,0 +1,41 @@
+{% extends 'base.html' %}
+{% block title %}Quizzes – StudyAI{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">My Quizzes</h1>
+    <p class="page-sub">{{ quizzes|length }} quiz{{ 'zes' if quizzes|length != 1 else '' }} generated</p>
+  </div>
+</div>
+
+{% if quizzes %}
+<div class="notes-grid">
+  {% for quiz in quizzes %}
+  <div class="note-card">
+    <div class="note-card-header">
+      <span class="note-type-badge quiz">Quiz</span>
+      <span class="note-date">{{ quiz.created_at.strftime('%b %d, %Y') }}</span>
+    </div>
+    <h3 class="note-card-title">
+      <a href="{{ url_for('ai.quiz_view', quiz_id=quiz.id) }}">{{ quiz.note.title }}</a>
+    </h3>
+    <p class="note-card-preview">
+      {% set qs = quiz.quiz_json | from_json %}
+      {{ qs|length }} question{{ 's' if qs|length != 1 else '' }}
+    </p>
+    <div class="note-card-actions">
+      <a href="{{ url_for('ai.quiz_view', quiz_id=quiz.id) }}" class="btn btn-sm btn-primary">Take Quiz</a>
+      <a href="{{ url_for('ai.quiz_generate', note_id=quiz.note_id) }}" class="btn btn-sm btn-secondary">New Quiz</a>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% else %}
+<div class="empty-state large">
+  <div class="empty-icon">◇</div>
+  <h3>No quizzes yet</h3>
+  <p>Open any note and generate a quiz to test your knowledge.</p>
+  <a href="{{ url_for('main.notes') }}" class="btn btn-primary">Go to Notes</a>
+</div>
+{% endif %}
+{% endblock %}

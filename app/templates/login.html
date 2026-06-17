@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+{% block title %}Sign in – StudyAI{% endblock %}
+{% block content %}
+<div class="auth-page">
+  <div class="auth-card">
+    <div class="auth-brand">
+      <span class="brand-icon">⚡</span>
+      <span class="brand-name">StudyAI</span>
+    </div>
+    <h2 class="auth-title">Welcome back</h2>
+    <p class="auth-sub">Sign in to continue studying</p>
+    <form method="POST" class="auth-form">
+      <div class="form-group">
+        <label for="email">Email</label>
+        <input type="email" id="email" name="email" required placeholder="you@example.com" />
+      </div>
+      <div class="form-group">
+        <label for="password">Password</label>
+        <input type="password" id="password" name="password" required placeholder="••••••••" />
+      </div>
+      <div class="form-group form-check">
+        <input type="checkbox" id="remember" name="remember" />
+        <label for="remember">Keep me signed in</label>
+      </div>
+      <button type="submit" class="btn btn-primary btn-full">Sign in</button>
+    </form>
+    <p class="auth-switch">Don't have an account? <a href="{{ url_for('main.register') }}">Sign up</a></p>
+  </div>
+</div>
+{% endblock %}

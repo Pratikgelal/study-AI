@@ -1,0 +1,49 @@
+{% extends 'base.html' %}
+{% block title %}StudyAI – Your AI-Powered Study Platform{% endblock %}
+{% block content %}
+<div class="landing">
+  <header class="landing-header">
+    <div class="landing-logo">
+      <span class="brand-icon">⚡</span>
+      <span>StudyAI</span>
+    </div>
+    <div class="landing-header-actions">
+      <a href="{{ url_for('main.login') }}" class="btn btn-ghost">Log in</a>
+      <a href="{{ url_for('main.register') }}" class="btn btn-primary">Get started</a>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="hero-badge">AI-Powered Learning</div>
+    <h1 class="hero-title">Study smarter,<br><span class="gradient-text">not harder</span></h1>
+    <p class="hero-sub">Upload your notes, get instant summaries, generate quizzes, and chat with an AI that actually knows your material.</p>
+    <div class="hero-actions">
+      <a href="{{ url_for('main.register') }}" class="btn btn-primary btn-lg">Start for free →</a>
+      <a href="{{ url_for('main.login') }}" class="btn btn-ghost btn-lg">Sign in</a>
+    </div>
+  </section>
+
+  <section class="features">
+    <div class="feature-card">
+      <div class="feature-icon">◎</div>
+      <h3>Smart Notes</h3>
+      <p>Upload PDFs or text files. We extract and index everything automatically.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">▸</div>
+      <h3>AI Summaries</h3>
+      <p>Get concise bullet-point or detailed structured summaries in seconds.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">◇</div>
+      <h3>Quiz Generator</h3>
+      <p>Turn any notes into MCQs or short-answer questions to test your knowledge.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">◉</div>
+      <h3>Study Chatbot</h3>
+      <p>Ask questions and get context-aware answers grounded in your own notes.</p>
+    </div>
+  </section>
+</div>
+{% endblock %}

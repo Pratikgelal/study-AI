@@ -1,0 +1,92 @@
+{% extends 'base.html' %}
+{% block title %}Quiz – StudyAI{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <a href="{{ url_for('ai.quizzes') }}" class="back-link">← All Quizzes</a>
+    <h1 class="page-title">Quiz</h1>
+    <p class="page-sub">{{ questions|length }} question{{ 's' if questions|length != 1 else '' }} · {{ quiz.created_at.strftime('%b %d, %Y') }}</p>
+  </div>
+  <div class="quiz-score-badge" id="scoreBadge" style="display:none">
+    Score: <span id="scoreVal">0</span>/{{ questions|length }}
+  </div>
+</div>
+
+<div class="quiz-container" id="quizContainer">
+  {% for i, q in questions|enumerate %}
+  <div class="quiz-question" data-index="{{ i }}">
+    <div class="q-number">Q{{ i + 1 }}</div>
+    <div class="q-text">{{ q.question }}</div>
+
+    {% if q.type == 'mcq' %}
+    <div class="q-options">
+      {% for opt in q.options %}
+      <button class="q-option" data-answer="{{ q.answer }}" data-value="{{ opt[0] }}" onclick="selectOption(this)">
+        {{ opt }}
+      </button>
+      {% endfor %}
+    </div>
+    {% if q.explanation %}
+    <div class="q-explanation" style="display:none">
+      <strong>Explanation:</strong> {{ q.explanation }}
+    </div>
+    {% endif %}
+
+    {% elif q.type == 'short' %}
+    <div class="q-short">
+      <textarea class="q-textarea" placeholder="Write your answer…" rows="3"></textarea>
+      <button class="btn btn-sm btn-secondary" onclick="revealAnswer(this, '{{ q.answer|replace("'", "\\'") }}')">Show Answer</button>
+      <div class="q-revealed" style="display:none">
+        <strong>Answer:</strong> {{ q.answer }}
+      </div>
+    </div>
+    {% endif %}
+  </div>
+  {% endfor %}
+
+  <div class="quiz-footer">
+    <button class="btn btn-primary" onclick="submitQuiz()">Submit Quiz</button>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+let answers = {};
+const total = {{ questions|length }};
+
+function selectOption(btn) {
+  const parent = btn.closest('.quiz-question');
+  const idx = parent.dataset.index;
+  if (answers[idx] !== undefined) return; // already answered
+
+  const correct = btn.dataset.answer;
+  const chosen = btn.dataset.value;
+  answers[idx] = chosen === correct;
+
+  parent.querySelectorAll('.q-option').forEach(b => {
+    b.disabled = true;
+    if (b.dataset.value === correct) b.classList.add('correct');
+    else if (b === btn) b.classList.add('incorrect');
+  });
+
+  const exp = parent.querySelector('.q-explanation');
+  if (exp) exp.style.display = 'block';
+}
+
+function revealAnswer(btn, ans) {
+  const parent = btn.closest('.q-short');
+  parent.querySelector('.q-revealed').style.display = 'block';
+  btn.style.display = 'none';
+}
+
+function submitQuiz() {
+  const mcqTotal = document.querySelectorAll('.q-options').length;
+  const correct = Object.values(answers).filter(Boolean).length;
+  document.getElementById('scoreVal').textContent = correct;
+  document.getElementById('scoreBadge').style.display = 'flex';
+  document.querySelector('.quiz-footer').innerHTML =
+    `<p class="quiz-done">You scored <strong>${correct}/${mcqTotal}</strong> on multiple choice questions.</p>
+     <a href="{{ url_for('ai.quizzes') }}" class="btn btn-secondary">Back to Quizzes</a>`;
+}
+</script>
+{% endblock %}

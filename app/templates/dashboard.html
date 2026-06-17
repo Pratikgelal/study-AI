@@ -1,0 +1,82 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard – StudyAI{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Good to see you, {{ current_user.name.split()[0] }} 👋</h1>
+    <p class="page-sub">Here's your study overview</p>
+  </div>
+  <a href="{{ url_for('main.upload') }}" class="btn btn-primary">+ Upload Notes</a>
+</div>
+
+<div class="stats-grid">
+  <div class="stat-card">
+    <div class="stat-icon notes-icon">◎</div>
+    <div class="stat-value">{{ notes_count }}</div>
+    <div class="stat-label">Notes uploaded</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon quiz-icon">◇</div>
+    <div class="stat-value">{{ quizzes_count }}</div>
+    <div class="stat-label">Quizzes generated</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon chat-icon">◉</div>
+    <div class="stat-value">{{ chats_count }}</div>
+    <div class="stat-label">Questions asked</div>
+  </div>
+</div>
+
+<div class="dashboard-grid">
+  <section class="dash-section">
+    <div class="section-header">
+      <h2>Recent Notes</h2>
+      <a href="{{ url_for('main.notes') }}" class="link-muted">View all →</a>
+    </div>
+    {% if recent_notes %}
+      <div class="notes-list">
+        {% for note in recent_notes %}
+        <div class="note-item">
+          <div class="note-item-icon">◎</div>
+          <div class="note-item-body">
+            <a href="{{ url_for('main.note_detail', note_id=note.id) }}" class="note-item-title">{{ note.title }}</a>
+            <div class="note-item-meta">{{ note.word_count() }} words · {{ note.uploaded_at.strftime('%b %d') }}</div>
+          </div>
+          <div class="note-item-actions">
+            <a href="{{ url_for('ai.summarize', note_id=note.id) }}" class="tag">Summarize</a>
+            <a href="{{ url_for('ai.quiz_generate', note_id=note.id) }}" class="tag">Quiz</a>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="empty-state">
+        <div class="empty-icon">◎</div>
+        <p>No notes yet. <a href="{{ url_for('main.upload') }}">Upload your first one →</a></p>
+      </div>
+    {% endif %}
+  </section>
+
+  <section class="dash-section">
+    <div class="section-header">
+      <h2>Recent Chats</h2>
+      <a href="{{ url_for('ai.chat') }}" class="link-muted">Open chat →</a>
+    </div>
+    {% if recent_chats %}
+      <div class="chat-list">
+        {% for chat in recent_chats %}
+        <div class="chat-item">
+          <div class="chat-q">{{ chat.question }}</div>
+          <div class="chat-a">{{ chat.answer[:120] }}{% if chat.answer|length > 120 %}…{% endif %}</div>
+        </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="empty-state">
+        <div class="empty-icon">◉</div>
+        <p>No chats yet. <a href="{{ url_for('ai.chat') }}">Ask your notes a question →</a></p>
+      </div>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}
